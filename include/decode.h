@@ -3,6 +3,8 @@
 
 #include "globals.h"
 
-int get_input_stego_object_file_path(const char *input_file_path, char *stego_object_file_path);
+int get_output_secret_message_file_path(const char *file_name, char *output_file_path);
+int decode_secret_message_data(const char *secret_msg_file_path, const char *stego_object_file_path);
+
 
 #endif

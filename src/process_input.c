@@ -120,7 +120,100 @@ int get_input_cover_medium_file_path(const char *file_name, char *full_file_path
 	
 }
 
-int get_file_paths_from_file_names()
+int get_input_stego_object_file_path(const char *file_name, char *full_file_path)
+{
+	char *relative_path;
+	char *ext = strchr(file_name, '.');
+
+	if(ext == NULL)
+	{
+		log_error(get_time_stamp(start_time_s,start_time_ns), "process_input.c", "Error, finding the file type.");
+		return -1;
+	}
+	else
+	{
+		if(!strcmp(ext,".txt"))
+		{
+			if(WIN32_OS || WIN64_OS)
+			{
+				relative_path = "\\data\\stego_object\\txt\\";
+			}
+		
+			if(LIN_OS)
+			{
+				relative_path = "/data/stego_object/txt/";
+			}
+		}
+		else if(!strcmp(ext,".jpg") || !strcmp(ext,".png") || !strcmp(ext,".jpeg") || !strcmp(ext,".bmp"))
+		{
+			if(WIN32_OS || WIN64_OS)
+			{
+				relative_path = "\\data\\stego_object\\img\\";
+			}
+		
+			if(LIN_OS)
+			{
+				relative_path = "/data/stego_object/img/";
+			}
+		}
+		else if(!strcmp(ext,".mp3") || !strcmp(ext,".wav"))
+		{
+			if(WIN32_OS || WIN64_OS)
+			{
+				relative_path = "\\data\\stego_object\\aud\\";
+			}
+		
+			if(LIN_OS)
+			{
+				relative_path = "/data/stego_object/aud/";
+			}		
+		}
+		else if(!strcmp(ext,".mp4") || !strcmp(ext,".mkv") || !strcmp(ext,".avi"))
+		{
+			if(WIN32_OS || WIN64_OS)
+			{
+				relative_path = "\\data\\stego_object\\vid\\";
+			}
+		
+			if(LIN_OS)
+			{
+				relative_path = "/data/stego_object/vid/";
+			}
+		}
+		else if(!strcmp(ext,".bin"))
+		{
+			if(WIN32_OS || WIN64_OS)
+			{
+				relative_path = "\\data\\stego_object\\bin\\";
+			}
+		
+			if(LIN_OS)
+			{
+				relative_path = "/data/stego_object/bin/";
+			}
+		}
+		else
+		{
+			log_warning(get_time_stamp(start_time_s,start_time_ns), "process_input.c", "Unknown file type.");
+			return -1;
+		}
+	}
+	
+	if(getcwd(full_file_path, MAX_PATH_SIZE) == NULL)
+	{
+		log_error(get_time_stamp(start_time_s,start_time_ns), "process_input.c", "Error, getting the current working directory path.");
+		return -1;
+	}
+	else
+	{
+		strcat(full_file_path, relative_path);
+		strcat(full_file_path, file_name);
+		return 0;
+	}	
+	
+}
+
+int get_input_file_paths_from_file_names()
 {
 	if(get_input_cover_medium_file_path(cover_medium_bmp_image_file_name, cover_medium_bmp_image_file_path))
 	{
@@ -128,18 +221,24 @@ int get_file_paths_from_file_names()
 		return -1;
 	}
 	
-	if(get_input_secret_message_file_path(secret_msg_txt_file_name, secret_msg_txt_file_path))
+	if(get_input_secret_message_file_path(input_secret_msg_txt_file_name, input_secret_msg_txt_file_path))
 	{
 		log_error(get_time_stamp(start_time_s,start_time_ns), "process_input.c", "Error getting secret message txt file path");
+		return -1;
+	}
+	
+	if(get_input_stego_object_file_path(input_stego_object_file_name, input_stego_object_file_path))
+	{
+		log_error(get_time_stamp(start_time_s,start_time_ns), "process_input.c", "Error getting stego object file path");
 		return -1;
 	}
 	
 	return 0;
 }
 
-int get_new_header_from_bmp_image_file(bmp_bit_map_new_header *new_header)
+int get_new_header_from_bmp_image_file(const char *file_path, bmp_bit_map_new_header *new_header)
 {
-	FILE* fptr = fopen(cover_medium_bmp_image_file_path, "rb");
+	FILE* fptr = fopen(file_path, "rb");
 		
 	if(fptr == NULL)
 	{
@@ -281,10 +380,10 @@ int check_cover_medium_image_file_ok()
 	
 	
 	bmp_bit_map_new_header new_header;
-	get_new_header_from_bmp_image_file(&new_header);
+	get_new_header_from_bmp_image_file(cover_medium_bmp_image_file_path, &new_header);
 	
 	byte_image_pixel_data_size = new_header.info_header.biWidth * new_header.info_header.biHeight * new_header.info_header.biBitCount;
-	byte_txt_file_size = get_file_size(secret_msg_txt_file_path); 
+	byte_txt_file_size = get_file_size(input_secret_msg_txt_file_path); 
 	
 	required_pixel_data_size += 2;						//2 Bytes - (#*) Magic string
 	required_pixel_data_size += 4;						//4 Bytes - File extension length
