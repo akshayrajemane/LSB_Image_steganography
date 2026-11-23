@@ -47,23 +47,30 @@ int get_output_secret_message_file_path(const char *file_name, char *output_file
 
 int decode_secret_message_data(const char *secret_msg_file_path, const char *stego_object_file_path)
 {
+	//Create & Open the output secret message file in write-binary mode
 	FILE *secret_msg_fptr = fopen(secret_msg_file_path, "wb");
 	if(secret_msg_fptr == NULL)
 	{
 		log_error(get_time_stamp(start_time_s,start_time_ns), "decode.c", "Error creating secret message file.");
 		return -1;
 	}
+	//----
 	
+	//Open the stego object file in read-binary mode.
 	FILE *stego_obj_fptr = fopen(stego_object_file_path, "rb");
 	if(stego_obj_fptr == NULL)
 	{
 		log_error(get_time_stamp(start_time_s,start_time_ns), "decode.c", "Error opening stego object file.");
 		return -1;
 	}
+	//----
 	
 	//IMP: Necessary for 8 byte allignment
+	//Put the stego object file pointer at start of actual image pixel data
 	fseek(stego_obj_fptr, stego_object_bmp_new_header.file_header.bfOffBits, SEEK_SET);
+	//----
 	
+	//Read stego object file an recover secret message info and secret message data from it
 	secret_msg_info_header info_header;
 	info_header.file_extension_length = 0;
 	info_header.secret_msg_data_size = 0;
@@ -92,7 +99,7 @@ int decode_secret_message_data(const char *secret_msg_file_path, const char *ste
 		//printf("get byte is %d\n", get_byte);
 		//printf("char byte is %c\n", char_byte);
 		
-		//Read magic string #*
+		//Recover magic string #*
 		if(byte_count_magic_string < 2)
 		{
 			info_header.magic_string[byte_count_magic_string] = char_byte;
@@ -111,7 +118,7 @@ int decode_secret_message_data(const char *secret_msg_file_path, const char *ste
 		}
 		//----
 		
-		//Read file extension length
+		//Recover file extension length
 		if(byte_count_file_extension_length < 4)
 		{
 			info_header.file_extension_length = (info_header.file_extension_length | (get_byte & 0xFF));
@@ -129,7 +136,7 @@ int decode_secret_message_data(const char *secret_msg_file_path, const char *ste
 		}
 		//----
 		
-		//Read file extension
+		//Recover file extension
 		if((uint32_t)byte_count_file_extension < info_header.file_extension_length)
 		{
 			info_header.file_extension[byte_count_file_extension] = char_byte;
@@ -144,7 +151,7 @@ int decode_secret_message_data(const char *secret_msg_file_path, const char *ste
 		}
 		//----
 		
-		//Read secret message data size
+		//Recover secret message data size
 		if(byte_count_secret_msg_data_size < 8)
 		{
 			info_header.secret_msg_data_size = (info_header.secret_msg_data_size | (get_byte & 0xFF));
@@ -162,7 +169,7 @@ int decode_secret_message_data(const char *secret_msg_file_path, const char *ste
 		}
 		//----
 		
-		//Read secret message data
+		//Recover secret message data
 		if((uint64_t)byte_count_secret_msg_data < info_header.secret_msg_data_size)
 		{
 			if(fwrite(&char_byte, sizeof(char_byte), 1, secret_msg_fptr) == 1)
@@ -186,13 +193,16 @@ int decode_secret_message_data(const char *secret_msg_file_path, const char *ste
 	printf("Finished reading stego object file.\n");
 	fclose(stego_obj_fptr);
 	fclose(secret_msg_fptr);
+	//----
 	
+	//Print secret message info recovered from stego object file
 	log_info(get_time_stamp(start_time_s,start_time_ns), "decode.c", "----------------Information received from stego object file-------------------- ");
 	log_info(get_time_stamp(start_time_s,start_time_ns), "decode.c", "magic_string = %s", info_header.magic_string);
 	log_info(get_time_stamp(start_time_s,start_time_ns), "decode.c", "file_extension_length = %d", info_header.file_extension_length);
 	log_info(get_time_stamp(start_time_s,start_time_ns), "decode.c", "file_extension = %s", info_header.file_extension);
 	log_info(get_time_stamp(start_time_s,start_time_ns), "decode.c", "secret_msg_data_size = %lld", info_header.secret_msg_data_size);
 	log_info(get_time_stamp(start_time_s,start_time_ns), "decode.c", "--------------------------------------------------------------------------------");
+	//----
 	
 	return 0;
 }

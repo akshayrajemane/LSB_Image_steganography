@@ -63,20 +63,26 @@ int encode_secret_message_data(const char *secret_msg_file_path, const char *cov
 	
 	get_secret_msg_info(secret_msg_file_path, &info_header);
 	
+	
+	//Open secret message file in read-binary  mode
 	FILE *secret_msg_fptr = fopen(secret_msg_file_path, "rb");
 	if(secret_msg_fptr == NULL)
 	{
 		log_error(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Error opening secret message file.");
 		return -1;
 	}
+	//----
 	
+	//Open cover medium file in read-binary mode.
 	FILE *cover_medium_fptr = fopen(cover_medium_file_path, "rb");
 	if(cover_medium_fptr == NULL)
 	{
 		log_error(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Error opening cover medium image file.");
 		return -1;
 	}
+	//----
 	
+	//Create a outupt file path from input file name for stego object file 
 	char stego_object_file_path[MAX_PATH_SIZE];
 	char file_name[MAX_FILE_NAME_SIZE]; 
 	
@@ -109,14 +115,19 @@ int encode_secret_message_data(const char *secret_msg_file_path, const char *cov
 		log_error(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Error getting stego object file path.");
 		return -1;
 	}
+	//----
 	
+	//Create & Open stego object file in write-binary mode.
 	FILE *stego_object_fptr = fopen(stego_object_file_path, "wb");
 	if(stego_object_fptr == NULL)
 	{
 		log_error(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Error creating stego object file.");
 		return -1;
 	}
+	//----
 	
+	//For image cover medium file
+	//Write initial data from cover medium file to stego object file as it is till the actual pixel data appears
 	int pixel_image_data_offset = cover_medium_bmp_new_header.file_header.bfOffBits;
 	uint8_t buffer[pixel_image_data_offset];
 
@@ -128,11 +139,10 @@ int encode_secret_message_data(const char *secret_msg_file_path, const char *cov
 	{
 		log_info(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Successfully write the %lld bytes of infomation to stego object file.", sizeof(buffer));
 	}
+	//----
 
-	// Writing secret message info header into stego object file --------
-	log_info(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Started writing secret message info header into stego object file.");
-	
-	uint8_t byte_buff_arr[14];
+	//Create a byte buffer and set it with secret message info data
+	uint8_t byte_buff_arr[18];
 	
 	byte_buff_arr[0] = info_header.magic_string[0];
 	byte_buff_arr[1] = info_header.magic_string[1];
@@ -157,7 +167,10 @@ int encode_secret_message_data(const char *secret_msg_file_path, const char *cov
 	byte_buff_arr[15] = (uint8_t)((info_header.secret_msg_data_size >> 16) & 0xFF);
 	byte_buff_arr[16] = (uint8_t)((info_header.secret_msg_data_size >> 8) & 0xFF);
 	byte_buff_arr[17] = (uint8_t)((info_header.secret_msg_data_size) & 0xFF);
+	//----
 	
+	//Embed the secret message info data from byte buffer to stego object file
+	log_info(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Started writing secret message info header into stego object file.");
 	int byte_count = 0;
 	int byte_buff_arr_index = 0;
 	while(byte_buff_arr_index < 18)
@@ -192,8 +205,9 @@ int encode_secret_message_data(const char *secret_msg_file_path, const char *cov
 	}
 	log_info(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Successfully write the %lld bytes of secret message info into stego object file.", byte_count);
 	log_info(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Finished writing secret message info header into stego object file.");	
-	// ----------
+	//----
 	
+	//Embed the actual secter message data from secet message file to stego object file
 	uint8_t byte_buff;
 	while(fread(&byte_buff, sizeof(byte_buff), 1, secret_msg_fptr) == 1)
 	{
@@ -227,7 +241,9 @@ int encode_secret_message_data(const char *secret_msg_file_path, const char *cov
 	log_info(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Successfully write the %lld bytes of secret message data into stego object file.", byte_count);
 	log_info(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Secret message data encoded into cover medium image file.");
 	fclose(secret_msg_fptr);
+	//----
 	
+	//Wrtie the remaining bytes of image pixel data as it is from cover medium file to stego object file
 	uint8_t buff;
 	while(fread(&buff, sizeof(buff), 1, cover_medium_fptr) == 1)
 	{
@@ -241,6 +257,8 @@ int encode_secret_message_data(const char *secret_msg_file_path, const char *cov
 	log_info(get_time_stamp(start_time_s,start_time_ns), "encode.c", "Successfully write the %lld bytes of infomation to stego object file.", byte_count);
 	fclose(cover_medium_fptr);
 	fclose(stego_object_fptr);
+	//----
+	
 	return 0;
 
 }
