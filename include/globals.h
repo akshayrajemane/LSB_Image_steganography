@@ -140,8 +140,8 @@ extern char input_secret_msg_txt_file_name[MAX_FILE_NAME_SIZE];
 extern char input_secret_msg_txt_file_path[MAX_PATH_SIZE];
 extern char output_secret_msg_txt_file_name[MAX_FILE_NAME_SIZE];
 extern char output_secret_msg_txt_file_path[MAX_PATH_SIZE];
-extern char cover_medium_bmp_image_file_name[MAX_FILE_NAME_SIZE];
-extern char cover_medium_bmp_image_file_path[MAX_PATH_SIZE];
+extern char input_cover_medium_bmp_image_file_name[MAX_FILE_NAME_SIZE];
+extern char input_cover_medium_bmp_image_file_path[MAX_PATH_SIZE];
 extern char input_stego_object_file_name[MAX_FILE_NAME_SIZE];
 extern char input_stego_object_file_path[MAX_PATH_SIZE];
 

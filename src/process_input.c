@@ -215,7 +215,7 @@ int get_input_stego_object_file_path(const char *file_name, char *full_file_path
 
 int get_input_file_paths_from_file_names()
 {
-	if(get_input_cover_medium_file_path(cover_medium_bmp_image_file_name, cover_medium_bmp_image_file_path))
+	if(get_input_cover_medium_file_path(input_cover_medium_bmp_image_file_name, input_cover_medium_bmp_image_file_path))
 	{
 		log_error(get_time_stamp(start_time_s,start_time_ns), "process_input.c", "Error getting cover medium image file path.");
 		return -1;
@@ -380,7 +380,7 @@ int check_cover_medium_image_file_ok()
 	
 	
 	bmp_bit_map_new_header new_header;
-	get_new_header_from_bmp_image_file(cover_medium_bmp_image_file_path, &new_header);
+	get_new_header_from_bmp_image_file(input_cover_medium_bmp_image_file_path, &new_header);
 	
 	byte_image_pixel_data_size = new_header.info_header.biWidth * new_header.info_header.biHeight * new_header.info_header.biBitCount;
 	byte_txt_file_size = get_file_size(input_secret_msg_txt_file_path); 
